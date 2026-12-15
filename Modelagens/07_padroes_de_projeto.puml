@@ -1,0 +1,63 @@
+@startuml
+title 7. Padrões de Projeto Aplicáveis
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "State" {
+  class SolicitacaoLocacao as SL_State
+  interface EstadoLocacao {
+    +confirmar()
+    +cancelar()
+    +expirar()
+  }
+  class Solicitada
+  class Confirmada
+  class Cancelada
+  SL_State o--> EstadoLocacao : estadoAtual
+  EstadoLocacao <|.. Solicitada
+  EstadoLocacao <|.. Confirmada
+  EstadoLocacao <|.. Cancelada
+  note bottom of EstadoLocacao : Bloqueia transições inválidas
+}
+
+package "Strategy" {
+  class ProcessadorPagamento {
+    +processar(valor)
+  }
+  interface PagamentoStrategy {
+    +pagar(valor)
+  }
+  class PagamentoCartaoStrategy
+  class PagamentoPixStrategy
+  ProcessadorPagamento o--> PagamentoStrategy
+  PagamentoStrategy <|.. PagamentoCartaoStrategy
+  PagamentoStrategy <|.. PagamentoPixStrategy
+}
+
+package "Observer" {
+  class SolicitacaoLocacao as SL_Obs <<Subject>> {
+    +adicionarObservador(o)
+    +notificarObservadores()
+  }
+  interface Observador {
+    +atualizar(solicitacao)
+  }
+  class ServicoNotificacao <<Observer>>
+  SL_Obs o--> "0..*" Observador
+  Observador <|.. ServicoNotificacao
+  note bottom of ServicoNotificacao : Avisa Locatário e Locador\na cada mudança de estado
+}
+
+package "Adapter" {
+  class ControladorLocacao
+  interface GatewayPagamento {
+    +cobrar(token, valor)
+    +estornar(idTransacao)
+  }
+  class GatewayAdapter
+  class "API externa do gateway" as APIExterna <<externo>>
+  ControladorLocacao --> GatewayPagamento
+  GatewayPagamento <|.. GatewayAdapter
+  GatewayAdapter --> APIExterna
+}
+@enduml

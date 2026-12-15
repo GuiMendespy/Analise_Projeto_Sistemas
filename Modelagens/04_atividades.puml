@@ -1,0 +1,37 @@
+@startuml
+title 4. Diagrama de Atividades - Locação e pagamento
+|Locatário|
+start
+repeat
+  |Locatário|
+  :Pesquisa objeto e escolhe as datas;
+  |Plataforma / Sistema|
+  :Verifica disponibilidade e valida\naptidão (RN01, RN03, RN04, RN06, RN19);
+  backward:Exibe mensagem de erro;
+repeat while (Datas e usuário válidos?) is (não) not (sim)
+
+:Calcula subtotal, taxa de 10%,\ncaução e valor total (RF06, RN07);
+|Locatário|
+:Confirma a solicitação de locação;
+|Plataforma / Sistema|
+#FFF3B0:Registra como **Solicitada**, bloqueia datas\ne inicia timer de 30 min (RN10, RN11);
+
+repeat
+  |Locatário|
+  :Escolhe forma de pagamento\n(Pix ou Cartão) e envia;
+  |Gateway de Pagamento|
+  :Processa a transação e retorna a resposta;
+  |Plataforma / Sistema|
+  if (Pagamento aprovado?) then (sim)
+    #C8F0C8:Muda para **Confirmada**, reserva datas,\nretém valor, notifica partes\ne libera endereço/contatos (RF07, RNF05);
+    stop
+  else (não)
+    if (Tentativas < 3 E tempo < 30 min? (RN10)) then (sim)
+      :Notifica recusa e permite\nnova tentativa;
+    else (não)
+      #F8C8C8:Muda para **Cancelada**, libera datas\ne notifica o cancelamento;
+      stop
+    endif
+  endif
+repeat while (Nova tentativa de pagamento) is (sim) not (fim)
+@enduml

@@ -1,0 +1,84 @@
+@startuml
+title 2. Modelo Conceitual do Domínio
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+
+class Usuario {
+  id
+  nome
+  rg
+  cpf
+  dataNascimento
+  enderecoFisico
+  email
+  senhaHash
+}
+
+class MeioPagamento {
+  id
+  tipo (CartãoTokenizado, Pix)
+  tokenGateway
+}
+
+class MeioRecebimento {
+  chavePix
+}
+
+class "Objeto / Oferta" as Objeto {
+  id
+  categoria
+  descricao
+  fotografias[]
+  estadoConservacao
+  valorDiaria
+  valorCaucao
+  condicoesUtilizacao
+  localizacaoAproximada
+  status (Ativa, Inativa)
+}
+
+class CalendarioDisponibilidade {
+  periodoMinimo
+  periodoMaximo
+  datasBloqueadas[]
+  datasReservadas[]
+}
+
+class SolicitacaoLocacao {
+  id
+  dataInicio
+  dataFim
+  quantidadeDiarias
+  subtotalDiarias
+  taxaServico
+  valorCaucao
+  valorTotal
+  estado (Solicitada, Confirmada, Cancelada)
+  dataHoraCriacao
+  prazoLimitePagamento
+}
+
+class Pagamento {
+  idTransacao
+  formaPagamento (Cartao, Pix)
+  status
+  dataHoraProcessamento
+}
+
+class Notificacao {
+  id
+  tipoEvento
+  mensagem
+  dataHoraEnvio
+}
+
+Usuario "1" -- "0..*" Objeto : proprietário (locador)
+Usuario "1" -- "0..*" SolicitacaoLocacao : locatário
+Usuario "1" -- "0..*" MeioPagamento
+Usuario "1" -- "0..1" MeioRecebimento
+Objeto "1" -- "1" CalendarioDisponibilidade
+Objeto "1" -- "0..*" SolicitacaoLocacao
+SolicitacaoLocacao "1" -- "0..1" Pagamento
+SolicitacaoLocacao "1" -- "0..*" Notificacao
+@enduml

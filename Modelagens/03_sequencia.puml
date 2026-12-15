@@ -1,0 +1,39 @@
+@startuml
+title 3. Diagrama de Sequência - Solicitação e pagamento da locação
+skinparam sequenceMessageAlign left
+
+actor ":Locatario" as L
+boundary ":TelaCheckout" as T
+control ":ControladorLocacao" as C
+participant ":ServicoCalculo" as S
+entity ":SolicitacaoLocacao" as R
+participant ":Calendario" as K
+participant ":GatewayPagamento" as G <<externo>>
+participant ":ServicoNotificacao" as N <<externo>>
+actor ":Locador" as LD
+
+== Cenário 1: solicitação e pagamento com sucesso (Pix / Cartão) ==
+L -> T : selecionarDatas(inicio, fim)
+T -> C : validarESolicitar(objetoId, inicio, fim)
+C -> C : validarAptidaoEConflitos()\n(RN01, RN03, RN04, RN06, RN19)
+C -> S : calcularValor(diaria, caucao, datas)
+S --> C : retornarValores(subtotal, taxa 10%, caucao, total)
+C -> R ** : new(estado = Solicitada)
+R -> K : bloquearDatasTemporariamente(30 min) (RN11)
+T -> C : processarPagamento(formaPagamento)
+C -> G : efetuarCobranca(token/Pix, valorTotal)
+G --> C : confirmacaoSucesso()
+C -> R : alterarEstado(Confirmada) (RN05)
+R -> K : confirmarReservaDatas()
+C -> N : enviarNotificacoes(Locatario, Locador)
+N -> L : aviso de confirmação
+N -> LD : aviso de confirmação
+T --> L : exibirSucessoEContatosLocador() (RNF05)
+
+== Cenário 2: recusa repetida ou expiração (fluxo de erro) ==
+G --> C : pagamentoRecusado() ou tempo30MinExpirado()
+C -> R : alterarEstado(Cancelada, motivo)
+R -> K : liberarDatas() (RN11)
+C -> N : notificarCancelamento(Locatario)
+N -> L : aviso de cancelamento
+@enduml

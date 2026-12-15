@@ -1,0 +1,27 @@
+@startuml
+title 5. Diagrama de Estados - Ciclo de vida da Locação
+hide empty description
+
+state Solicitada #FFF3B0 : entry / inicia timer de 30 min
+state Confirmada #C8F0C8 : estado final do escopo
+state Cancelada #F8C8C8 : estado final
+
+[*] --> Solicitada : registrarSolicitacao()\n[validações OK: RN01, RN03, RN19]\n/ bloquearDatas(30 min)
+
+Solicitada --> Solicitada : tentativaRecusada()\n[tentativas < 3 E tempo < 30 min]\n/ permitirNovaTentativa()
+
+Solicitada --> Confirmada : pagamentoConfirmado()\n/ reservarDatas(), reterValor(),\nnotificarPartes()
+
+Solicitada --> Cancelada : desistenciaLocatario() OU\n3TentativasRecusadas() OU\nprazo30MinEsgotado()\n/ liberarDatas(), registrarMotivo(),\nnotificarPartes()
+
+Cancelada --> Cancelada : confirmacaoTardiaGateway() [RN18]\n/ manter Cancelada, estornarValor()
+
+Confirmada --> [*]
+Cancelada --> [*]
+
+note bottom of Cancelada
+  **RN18 (confirmação tardia):** se o gateway confirmar
+  com a locação já Cancelada, não reativa a reserva
+  e aciona estorno automático.
+end note
+@enduml

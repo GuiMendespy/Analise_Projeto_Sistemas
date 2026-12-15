@@ -1,0 +1,103 @@
+@startsalt
+{+
+  <b>Tela 1 - Cadastro e login
+  ==
+  Nome completo | "                    "
+  CPF           | "000.000.000-00      "
+  Nascimento    | "dd/mm/aaaa          "
+  [X] Aceito os termos da LGPD
+  [ Cadastrar ]
+  .
+  <&person> Já tenho conta: [ Entrar ]
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 2 - Cadastro do anúncio (Locador)
+  ==
+  Fotos (1 a 8) | [ Foto 1 ] | [ Foto 2 ] | [ + ]
+  Descrição     | "                    "
+  Diária (R$)   | "                    "
+  Caução (R$)   | "                    "
+  Chave Pix     | "                    "
+  [ Publicar ]
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 3 - Configuração de disponibilidade
+  ==
+  {#
+    Seg | Ter | Qua | Qui | Sex | Sáb | Dom
+    1 | 2 | 3 | 4 | 5 | 6 | 7
+    8 | 9 | <b>10 | <b>11 | 12 | 13 | 14
+    15 | 16 | 17 | 18 | <b>19 | 20 | 21
+  }
+  <i>Datas em negrito = bloqueadas
+  Período mínimo (dias) | "   "
+  Período máximo (dias) | "   "
+  [ Salvar ]
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 4 - Pesquisa e filtros
+  ==
+  "Buscar objeto            " | [ Buscar ]
+  Preço: ^R$ 0 - 50^ | Datas: "dd/mm - dd/mm" | Local: "Cidade/Bairro"
+  ..
+  {#
+    Objeto 1 | R$ 30/dia | [ Ver ]
+    Objeto 2 | R$ 45/dia | [ Ver ]
+    Objeto 3 | R$ 20/dia | [ Ver ]
+  }
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 5 - Detalhes do objeto e simulação
+  ==
+  [ Fotos do objeto ]
+  Descrição, condições de utilização e localização aproximada
+  ..
+  {#
+    Diárias (n x valor) | R$ 0,00
+    Taxa de serviço 10% | R$ 0,00
+    Caução              | R$ 0,00
+    <b>Total            | <b>R$ 0,00
+  }
+  [ Solicitar locação ]
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 6 - Solicitação e checkout
+  ==
+  Resumo: diárias + taxa 10% + caução = <b>R$ 0,00
+  <b>Tempo restante: 29:59
+  ..
+  (X) Cartão de crédito
+  () QR Code Pix
+  [ Pagar ]
+  <i>Até 3 tentativas de cartão
+}
+@endsalt
+
+@startsalt
+{+
+  <b>Tela 7 - Confirmação e Minhas locações
+  ==
+  <&check> <b>Locação confirmada
+  {#
+    Endereço exato  | Rua, número, bairro
+    Contato locador | (00) 00000-0000
+    Valor retido    | R$ 0,00
+  }
+  [ Minhas locações ]
+}
+@endsalt

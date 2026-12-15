@@ -1,0 +1,34 @@
+@startuml
+title 6. Diagrama de Componentes - Arquitetura do sistema
+skinparam componentStyle rectangle
+
+package "Frontend (aplicações cliente)" {
+  [Web App] as Web
+  [Mobile App] as Mobile
+}
+
+package "API Gateway / Backend Core" {
+  [Módulo de Autenticação e Perfil\n(Usuários, LGPD)] as Auth
+  [Módulo de Anúncios e Ofertas\n(Objetos, Calendários)] as Anuncios
+  [Módulo de Locação e Reservas\n(Regras de negócio e estados)] as Locacao
+  [Módulo Financeiro\n(Diárias, taxa, caução)] as Fin
+}
+
+cloud "Serviços externos (integradores)" {
+  [Gateway de Pagamento\nAPI externa (Cartão/Pix)] as Gateway
+  [Serviço de Notificação\nAPI externa (E-mail/Push)] as Notif
+}
+
+Web --> Auth : HTTPS
+Web --> Anuncios : HTTPS
+Web --> Locacao : HTTPS
+Mobile --> Auth : HTTPS
+Mobile --> Anuncios : HTTPS
+Mobile --> Locacao : HTTPS
+
+Locacao --> Anuncios : consulta disponibilidade
+Locacao --> Fin : calcula valores
+Locacao --> Auth : valida usuário
+Fin --> Gateway : API REST
+Locacao --> Notif : API REST
+@enduml

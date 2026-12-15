@@ -1,0 +1,68 @@
+@startuml
+title 8. Diagrama de Classes
+skinparam classAttributeIconSize 0
+
+class Usuario {
+  - id: Long
+  - nome: String
+  - cpf: String
+  - email: String
+  - dataNascimento: Date
+  + autenticar(): Boolean
+  + atualizarPerfil(): void
+}
+
+class Locatario {
+  + solicitarLocacao(): void
+  + efetuarPagamento(): void
+}
+
+class Locador {
+  + cadastrarObjeto(): void
+  + definirAgenda(): void
+}
+
+class OfertaObjeto {
+  - id: Long
+  - descricao: String
+  - valorDiaria: Double
+  - valorCaucao: Double
+  - status: StatusOferta
+  + publicar(): void
+  + validarDisponibilidade(inicio: Date, fim: Date): Boolean
+}
+
+class SolicitacaoLocacao {
+  - id: Long
+  - dataInicio: Date
+  - dataFim: Date
+  - subtotal: Double
+  - taxaServico: Double
+  - valorTotal: Double
+  - estadoAtual: EstadoLocacao
+  - horaCriacao: DateTime
+  + calcularValorTotal(): Double
+  + alterarEstado(novoEstado: EstadoLocacao): void
+  + expirarSeNecessario(): void
+}
+
+enum StatusOferta {
+  ATIVA
+  INATIVA
+}
+
+enum EstadoLocacao {
+  SOLICITADA
+  CONFIRMADA
+  CANCELADA
+}
+
+Locatario --|> Usuario
+Locador --|> Usuario
+
+Locador "1" -- "0..*" OfertaObjeto
+Locatario "1" -- "0..*" SolicitacaoLocacao
+OfertaObjeto "1" -- "0..*" SolicitacaoLocacao
+OfertaObjeto ..> StatusOferta
+SolicitacaoLocacao ..> EstadoLocacao
+@enduml

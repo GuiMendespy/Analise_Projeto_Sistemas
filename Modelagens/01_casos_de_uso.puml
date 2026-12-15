@@ -1,0 +1,121 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+'' ==========================================
+'' CONTROLE DE RECUO, MARGEM E ESPAÇAMENTO
+'' ==========================================
+skinparam packagePadding 30     '' Margem/recuo interno dentro do retângulo
+skinparam ranksep 60            '' Distância horizontal entre as 4 colunas
+skinparam nodesep 14            '' Distância vertical entre os casos de uso
+
+'' Estilo das cores idêntico à imagem de referência
+skinparam usecase {
+  BackgroundColor<<roxo>> #3F2B85
+  BorderColor<<roxo>> #5A40AC
+  FontColor<<roxo>> white
+
+  BackgroundColor<<verde>> #0B5C4B
+  BorderColor<<verde>> #13836B
+  FontColor<<verde>> white
+}
+
+'' ==========================================
+'' COLUNA 1: ATORES DA ESQUERDA
+'' ==========================================
+actor "Visitante" as Visitante
+actor "Usuário" as Usuario
+actor "Locador" as Locador
+
+'' Trava vertical da Coluna 1
+Visitante -[hidden]down-> Usuario
+Usuario -[hidden]down-> Locador
+
+'' ==========================================
+'' RETÂNGULO CENTRAL (SISTEMA)
+'' ==========================================
+rectangle "Plataforma de locação de objetos" {
+
+  '' COLUNA 2: CASOS DE USO ROXOS (ESQUERDA)
+  usecase "UC01 Cadastrar usuário" as UC01 <<roxo>>
+  usecase "UC02 Autenticar usuário" as UC02 <<roxo>>
+  usecase "UC06 Pesquisar objetos" as UC06 <<roxo>>
+  usecase "UC07 Ver detalhes" as UC07 <<roxo>>
+  usecase "UC03 Gerenciar perfil" as UC03 <<roxo>>
+  usecase "UC12 Consultar solicitações" as UC12 <<roxo>>
+  usecase "UC04 Cadastrar objeto" as UC04 <<roxo>>
+  usecase "UC05 Definir disponibilidade" as UC05 <<roxo>>
+
+  '' COLUNA 3: CASOS DE USO VERDES (DIREITA)
+  usecase "UC13 Notificar usuário" as UC13 <<verde>>
+  usecase "UC09 Calcular valor" as UC09 <<verde>>
+  usecase "UC08 Solicitar locação" as UC08 <<verde>>
+  usecase "UC10 Pagar locação" as UC10 <<verde>>
+  usecase "UC11 Tratar falha/expiração" as UC11 <<verde>>
+
+  '' Alinhamento vertical estrito da Coluna 2 (Roxa)
+  UC01 -[hidden]down-> UC02
+  UC02 -[hidden]down-> UC06
+  UC06 -[hidden]down-> UC07
+  UC07 -[hidden]down-> UC03
+  UC03 -[hidden]down-> UC12
+  UC12 -[hidden]down-> UC04
+  UC04 -[hidden]down-> UC05
+
+  '' Alinhamento vertical estrito da Coluna 3 (Verde)
+  UC13 -[hidden]down-> UC09
+  UC09 -[hidden]down-> UC08
+  UC08 -[hidden]down-> UC10
+  UC10 -[hidden]down-> UC11
+}
+
+'' ==========================================
+'' COLUNA 4: ATORES DA DIREITA
+'' ==========================================
+actor "Notificação" as Notificacao
+actor "Locatário" as Locatario
+actor "Gateway pgto" as Gateway
+
+'' Trava vertical da Coluna 4
+Notificacao -[hidden]down-> Locatario
+Locatario -[hidden]down-> Gateway
+
+'' ==========================================
+'' TRANSIÇÃO DE COLUNAS (Apenas 1 conexão por coluna!)
+'' ==========================================
+Visitante -[hidden]right-> UC01
+UC01 -[hidden]right-> UC13
+UC13 -[hidden]right-> Notificacao
+
+'' ==========================================
+'' CONEXÕES DOS ATORES (Usar linhas simples --)
+'' ==========================================
+
+'' Conexões da Esquerda
+Visitante -- UC01
+Visitante -- UC02
+Visitante -- UC06
+Visitante -- UC07
+
+Usuario -- UC03
+Usuario -- UC12
+
+Locador -- UC04
+Locador -- UC05
+
+'' Conexões da Direita
+UC13 -- Notificacao
+UC08 -- Locatario
+UC10 -- Locatario
+UC10 -- Gateway
+UC11 -- Gateway
+
+'' ==========================================
+'' RELACIONAMENTOS INTERNOS
+'' ==========================================
+UC08 ..> UC13 : <<include>>
+UC08 ..> UC09 : <<include>>
+UC09 ..> UC07 : <<extend>>
+UC11 ..> UC10 : <<extend>>
+
+@enduml
